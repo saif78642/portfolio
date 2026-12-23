@@ -1,16 +1,20 @@
-# React + Vite
+# Mohammad Saif Khan, portfolio
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React and Vite single-page portfolio. Content lives in `src/data/portfolioData.js`; edit there, then `npm run build`.
 
-Currently, two official plugins are available:
+Design: Hallmark Console theme (graphite), audit-trail layout with studio-retouched portrait. No invented metrics.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Contact form (Nodemailer)
+The contact form posts to `/api/contact`, powered by a shared Nodemailer handler (`server/contactHandler.js`):
+- **Local (`npm run dev` / `npm run preview`)**: Vite server middleware in `vite.config.js` handles `POST /api/contact`. Copy `.env.example` to `.env` and fill in your 16-character Gmail App Password (`SMTP_PASS`).
+- **Production (Cloudflare Pages)**: `functions/api/contact.js` uses `nodejs_compat` (`wrangler.toml`). Add `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `CONTACT_TO`, and `CONTACT_FROM` in Cloudflare Pages (`Settings -> Environment variables`), or set the password secret via `npx wrangler pages secret put SMTP_PASS`.
 
-## React Compiler
+If SMTP credentials are not configured yet, the endpoint returns `503 SMTP_NOT_CONFIGURED` and the UI offers a one-click pre-filled `mailto:` fallback link so visitors never lose their message.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Harness² loop
+Propose-Probe-Compose, deterministic probe: `npm run probe` (or `python3 probe_frontend.py`) — 20 checks:
+schema, canonical, robots, sitemap, OG/Twitter image, portrait assets, fonts, motion,
+focus, print contrast, skip link, ARIA states, Nodemailer backend config, accessible contact form,
+touch targets, truthfulness, and bundle size.
+Run it after every change; a failing probe blocks deploy. Model-backed Harness²
+benchmark lanes stay gated per the connector doc.
