@@ -7,7 +7,7 @@ Design: Hallmark Console theme (graphite), audit-trail layout with studio-retouc
 ## Contact form (Nodemailer)
 The contact form posts to `/api/contact`, powered by a shared Nodemailer handler (`server/contactHandler.js`):
 - **Local (`npm run dev` / `npm run preview`)**: Vite server middleware in `vite.config.js` handles `POST /api/contact`. Copy `.env.example` to `.env` and fill in your 16-character Gmail App Password (`SMTP_PASS`).
-- **Production (Cloudflare Workers)**: `wrangler.toml` routes `/api/*` to `server/worker.js` with `nodejs_compat` (reusing `functions/api/contact.js`) and serves `./dist` via `[assets]`. Add `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `CONTACT_TO`, and `CONTACT_FROM` in Cloudflare Worker `Settings -> Variables and Secrets`, or set the password secret via `npx wrangler secret put SMTP_PASS`.
+- **Production (Cloudflare Workers)**: `wrangler.toml` routes `/api/*` to `server/worker.js` with `nodejs_compat` (reusing `functions/api/contact.js`), serves `./dist` via `[assets]`, and sets the non-secret SMTP variables under `[vars]`. Set the Gmail App Password secret via `npx wrangler secret put SMTP_PASS` (or in Cloudflare Worker `Settings -> Variables and Secrets`) to activate live email sending.
 
 If SMTP credentials are not configured yet, the endpoint returns `503 SMTP_NOT_CONFIGURED` and the UI offers a one-click pre-filled `mailto:` fallback link so visitors never lose their message.
 
