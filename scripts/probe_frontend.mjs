@@ -22,7 +22,7 @@ check('canonical url', html.includes('rel="canonical"'));
 check('robots.txt', existsNonEmpty('public/robots.txt'));
 check('sitemap.xml', existsNonEmpty('public/sitemap.xml'));
 
-const ogAbs = 'https://saif-portfolio-6l4.pages.dev/og.png';
+const ogAbs = 'https://portfolio.iammsk.workers.dev/og.png';
 check(
   'og & twitter image',
   existsNonEmpty('public/og.png') &&
@@ -56,9 +56,14 @@ check('aria-live filter', jsx.includes('aria-live'));
 check(
   'nodemailer backend',
   existsNonEmpty('server/contactHandler.js') &&
+    existsNonEmpty('server/worker.js') &&
     existsNonEmpty('functions/api/contact.js') &&
     existsNonEmpty('wrangler.toml') &&
     read('wrangler.toml').includes('nodejs_compat') &&
+    read('wrangler.toml').includes('name = "portfolio"') &&
+    read('wrangler.toml').includes('main = "server/worker.js"') &&
+    read('wrangler.toml').includes('[assets]') &&
+    !read('wrangler.toml').includes('pages_build_output_dir') &&
     existsNonEmpty('.env.example') &&
     read('.gitignore').includes('.env') &&
     read('.gitignore').includes('.dev.vars')

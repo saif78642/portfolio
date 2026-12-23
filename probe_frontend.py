@@ -21,7 +21,7 @@ check(
 check('canonical url', 'rel="canonical"' in html)
 check('robots.txt', (root / 'public/robots.txt').exists())
 check('sitemap.xml', (root / 'public/sitemap.xml').exists())
-og_abs = 'https://saif-portfolio-6l4.pages.dev/og.png'
+og_abs = 'https://portfolio.iammsk.workers.dev/og.png'
 check(
     'og & twitter image',
     (root / 'public/og.png').exists()
@@ -59,9 +59,14 @@ wrangler = (root / 'wrangler.toml').read_text(encoding='utf-8') if (root / 'wran
 check(
     'nodemailer backend',
     (root / 'server/contactHandler.js').exists()
+    and (root / 'server/worker.js').exists()
     and (root / 'functions/api/contact.js').exists()
     and (root / 'wrangler.toml').exists()
     and 'nodejs_compat' in wrangler
+    and 'name = "portfolio"' in wrangler
+    and 'main = "server/worker.js"' in wrangler
+    and '[assets]' in wrangler
+    and 'pages_build_output_dir' not in wrangler
     and (root / '.env.example').exists()
     and '.env' in gitignore
     and '.dev.vars' in gitignore,
