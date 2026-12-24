@@ -7,6 +7,7 @@ css = (root / 'src/index.css').read_text(encoding='utf-8')
 jsx = (root / 'src/pages/Home.jsx').read_text(encoding='utf-8')
 data = (root / 'src/data/portfolioData.js').read_text(encoding='utf-8')
 
+worker = (root / 'server/worker.js').read_text(encoding='utf-8')
 checks = []
 
 
@@ -48,7 +49,7 @@ check('focus visible', ':focus-visible' in css)
 check(
     'print styles legible',
     '@media print' in css
-    and '--color-paper: #ffffff;' in css
+    and '--color-paper: oklch(99% 0.005 85);' in css
     and 'background: var(--color-ink)' not in css,
 )
 check('skip link', 'skip-link' in jsx and '#main-content' in jsx)
@@ -97,6 +98,15 @@ js = list((root / 'dist/assets').glob('*.js'))
 size = sum(f.stat().st_size for f in js)
 check('js bundle under 250kB', size < 250_000, f'{size} bytes')
 
+check('sticky nav', 'position: sticky' in css)
+check('active section', 'IntersectionObserver' in jsx and 'nav-on' in css)
+check('project search', 'project-search' in jsx and 'useDeferredValue' in jsx)
+check('theme toggle no flash', 'portfolio-theme' in html and 'dataset.theme' in jsx)
+check('light colourway', 'html[data-theme="light"]' in css)
+check('worker security headers', 'Content-Security-Policy' in worker and 'X-Frame-Options' in worker)
+check('empty state next action', 'Clear search and filters' in jsx)
+check('mobile scroll margin', 'scroll-margin-top: 13rem' in css)
+check('worker wraps assets', 'run_worker_first = true' in (root / 'wrangler.toml').read_text(encoding='utf-8'))
 for name, ok, detail in checks:
     print(('PASS' if ok else 'FAIL'), name, detail)
 fails = [c for c in checks if not c[1]]
