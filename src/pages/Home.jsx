@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useDeferredValue } from 'react';
 import { OWNER, READINGS, CLIENT_WORK, PROJECTS, SKILLS, TIMELINE, CERTIFICATES, METHOD } from '../data/portfolioData';
 
 const GROUPS = ['All', ...new Set(PROJECTS.map((p) => p.group))];
@@ -16,7 +16,31 @@ export default function Home() {
   const [mailState, setMailState] = useState({ status: 'idle', notice: '' });
   const copyTimerRef = useRef(null);
 
-  const shown = group === 'All' ? PROJECTS : PROJECTS.filter((p) => p.group === group);
+  const [query, setQuery] = useState('');
+  const deferredQuery = useDeferredValue(query);
+  const [active, setActive] = useState('');
+  const [theme, setTheme] = useState(() => {
+    try { const t = localStorage.getItem('portfolio-theme'); return t === 'light' || t === 'dark' ? t : (document.documentElement.dataset.theme === 'light' ? 'light' : 'dark'); }
+    catch { return 'dark'; }
+  });
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    try { localStorage.setItem('portfolio-theme', theme); } catch { /* private mode */ }
+  }, [theme]);
+  useEffect(() => {
+    const sections = ['work', 'projects', 'skills', 'record', 'contact']
+      .map((id) => document.getElementById(id)).filter(Boolean);
+    const observer = new IntersectionObserver(
+      (entries) => entries.forEach((e) => { if (e.isIntersecting) setActive(e.target.id); }),
+      { rootMargin: '-40% 0px -55% 0px' },
+    );
+    sections.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
+  const shown = PROJECTS.filter((p) =>
+    (group === 'All' || p.group === group) &&
+    (p.title + p.kind + p.group + p.summary + p.stack.join(' '))
+      .toLowerCase().includes(deferredQuery.toLowerCase()));
 
   useEffect(() => () => {
     if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
@@ -139,12 +163,17 @@ export default function Home() {
       <header className="masthead" id="top">
         <a className="wordmark" href="#top">{OWNER.name}</a>
         <nav aria-label="Sections">
-          <a href="#work">Client work</a>
-          <a href="#projects">Projects</a>
-          <a href="#skills">Skills</a>
-          <a href="#record">Record</a>
-          <a href="#contact">Contact</a>
+          <a href="#work" className={active === 'work' ? 'nav-on' : ''} aria-current={active === 'work' ? 'location' : undefined}>Client work</a>
+          <a href="#projects" className={active === 'projects' ? 'nav-on' : ''} aria-current={active === 'projects' ? 'location' : undefined}>Projects</a>
+          <a href="#skills" className={active === 'skills' ? 'nav-on' : ''} aria-current={active === 'skills' ? 'location' : undefined}>Skills</a>
+          <a href="#record" className={active === 'record' ? 'nav-on' : ''} aria-current={active === 'record' ? 'location' : undefined}>Record</a>
+          <a href="#contact" className={active === 'contact' ? 'nav-on' : ''} aria-current={active === 'contact' ? 'location' : undefined}>Contact</a>
         </nav>
+        <button type="button" className="btn" aria-pressed={theme === 'light'}
+          aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
+          onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>
+          {theme === 'dark' ? 'Light' : 'Dark'}
+        </button>
         <a className="btn btn-primary" href={`mailto:${OWNER.email}`}>Email me</a>
       </header>
 
@@ -217,6 +246,9 @@ export default function Home() {
         <section className="band">
           <div className="wrap section" id="projects">
             <h2>Projects, from audit tools to ray tracing</h2>
+            <label className="search-label" htmlFor="project-search">Search projects</label>
+            <input id="project-search" className="search" type="search" value={query}
+              onChange={(e) => setQuery(e.target.value)} placeholder="Rust, GTM, WebGPU" />
             <div className="chips" role="group" aria-label="Filter projects">
               {GROUPS.map((g) => (
                 <button
@@ -233,6 +265,10 @@ export default function Home() {
             <p className="panel-label" aria-live="polite">
               {shown.length} {shown.length === 1 ? 'project' : 'projects'} shown
             </p>
+            {shown.length === 0 ? (
+              <p className="empty">No project matches. <button type="button" className="text-link"
+                onClick={() => { setQuery(''); setGroup('All'); }}>Clear search and filters</button></p>
+            ) : null}
             <div className="panels project-grid">
               {shown.map((p) => (
                 <article className="panel project" key={p.title}>
@@ -319,7 +355,7 @@ export default function Home() {
               </p>
               <div className="hero-actions">
                 <a className="btn btn-primary" href={`mailto:${OWNER.email}`}>{OWNER.email}</a>
-                <button type="button" className="btn" onClick={handleCopyEmail}>
+                <button type="button" className="btn" onClick={handleCopyEmail} aria-live="polite">
                   {copied ? 'Copied to clipboard' : 'Copy email'}
                 </button>
                 <a className="btn" href={OWNER.resumeUrl} target="_blank" rel="noopener noreferrer">Resume PDF</a>
